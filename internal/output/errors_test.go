@@ -10,12 +10,12 @@ import (
 
 func TestHandleError(t *testing.T) {
 	tests := []struct {
-		name           string
-		err            error
-		humanMsg       string
-		exitCode       int
-		wantJSONCode   string
-		wantStderrMsg  string
+		name          string
+		err           error
+		humanMsg      string
+		exitCode      int
+		wantJSONCode  string
+		wantStderrMsg string
 	}{
 		{
 			name:          "general error",
