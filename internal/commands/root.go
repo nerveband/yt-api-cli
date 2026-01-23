@@ -40,6 +40,7 @@ structured errors, and flexible authentication.`,
 
 	// Add subcommands
 	rootCmd.AddCommand(newVersionCommand())
+	rootCmd.AddCommand(newAuthCommand())
 
 	return rootCmd
 }

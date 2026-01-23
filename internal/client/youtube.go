@@ -1,12 +1,33 @@
 package client
 
 import (
-	_ "google.golang.org/api/youtube/v3" // YouTube Data API v3 - required dependency
+	"context"
+	"fmt"
+	"net/http"
+
+	"google.golang.org/api/option"
+	"google.golang.org/api/youtube/v3"
 )
 
-// Client wraps the YouTube Data API v3 client.
-// This is a placeholder for future implementation in Phase 2-3.
-// Currently exists to establish the YouTube API as a direct dependency.
+// Client wraps the YouTube Data API v3 client
 type Client struct {
-	// TODO: Add YouTube service client and configuration fields
+	Service *youtube.Service
+}
+
+// NewClient creates a new YouTube API client with the provided HTTP client
+// The HTTP client should already be configured with authentication credentials
+func NewClient(ctx context.Context, httpClient *http.Client) (*Client, error) {
+	if httpClient == nil {
+		return nil, fmt.Errorf("HTTP client cannot be nil")
+	}
+
+	// Create YouTube service with authenticated HTTP client
+	service, err := youtube.NewService(ctx, option.WithHTTPClient(httpClient))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create YouTube service: %w", err)
+	}
+
+	return &Client{
+		Service: service,
+	}, nil
 }
