@@ -1,0 +1,132 @@
+package commands
+
+import (
+	"os"
+
+	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/yt-api/internal/output"
+	"github.com/spf13/cobra"
+)
+
+var (
+	// Global flags
+	configPath string
+	outputFmt  string
+	authType   string
+	quiet      bool
+
+	// Global config
+	cfg *config.Config
+)
+
+// NewRootCommand creates the root command
+func NewRootCommand() *cobra.Command {
+	rootCmd := &cobra.Command{
+		Use:   "yt-api",
+		Short: "A CLI for the YouTube Data API v3",
+		Long: `yt-api is a command-line interface for the YouTube Data API v3.
+It's designed for LLM integration, automation, and scripts with JSON-first output,
+structured errors, and flexible authentication.`,
+		PersistentPreRunE: initConfig,
+		SilenceErrors:     true, // We handle errors ourselves
+		SilenceUsage:      true, // Don't show usage on errors
+	}
+
+	// Define global flags
+	rootCmd.PersistentFlags().StringVarP(&outputFmt, "output", "o", "", "Output format: json, yaml, csv, table (default from config)")
+	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Suppress stderr messages")
+	rootCmd.PersistentFlags().StringVar(&configPath, "config", "", "Path to config file (default: ~/.yt-api/config.yaml)")
+	rootCmd.PersistentFlags().StringVar(&authType, "auth-type", "", "Auth method: oauth, service-account (default from config)")
+
+	// Add subcommands
+	rootCmd.AddCommand(newVersionCommand())
+
+	return rootCmd
+}
+
+func newVersionCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "version",
+		Short: "Print version information",
+		Run: func(cmd *cobra.Command, args []string) {
+			data := map[string]interface{}{
+				"version": "0.1.0",
+				"commit":  "dev",
+			}
+			WriteOutput(data)
+		},
+	}
+}
+
+// initConfig initializes the configuration
+func initConfig(cmd *cobra.Command, args []string) error {
+	// Determine config path
+	if configPath == "" {
+		configPath = config.DefaultConfigPath()
+	}
+
+	// Load config from file
+	var err error
+	cfg, err = config.Load(configPath)
+	if err != nil {
+		return err
+	}
+
+	// Apply environment variable overrides
+	cfg.ApplyEnvOverrides()
+
+	// Apply command-line flag overrides
+	if outputFmt != "" {
+		cfg.DefaultOutput = outputFmt
+	}
+	if authType != "" {
+		cfg.DefaultAuth = authType
+	}
+
+	// Validate output format
+	validFormats := map[string]bool{
+		"json":  true,
+		"yaml":  true,
+		"csv":   true,
+		"table": true,
+	}
+	if !validFormats[cfg.DefaultOutput] {
+		stderr := os.Stderr
+		if quiet {
+			stderr = nil
+		}
+		output.HandleError(
+			nil,
+			"Invalid output format: "+cfg.DefaultOutput,
+			output.ExitInputError,
+			os.Stdout,
+			stderr,
+		)
+		os.Exit(output.ExitInputError)
+	}
+
+	return nil
+}
+
+// GetConfig returns the global configuration
+func GetConfig() *config.Config {
+	return cfg
+}
+
+// GetOutputFormat returns the configured output format
+func GetOutputFormat() string {
+	if cfg == nil {
+		return "json"
+	}
+	return cfg.DefaultOutput
+}
+
+// IsQuiet returns whether quiet mode is enabled
+func IsQuiet() bool {
+	return quiet
+}
+
+// WriteOutput writes data in the configured format to stdout
+func WriteOutput(data interface{}) error {
+	return output.Format(data, GetOutputFormat(), os.Stdout)
+}
