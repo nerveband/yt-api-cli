@@ -3,7 +3,7 @@ package commands
 import (
 	"testing"
 
-	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/config"
 )
 
 // TestRateVideoLike tests rating a video as like

@@ -6,9 +6,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/nerveband/yt-api/internal/auth"
-	"github.com/nerveband/yt-api/internal/config"
-	"github.com/nerveband/yt-api/internal/output"
+	"github.com/nerveband/youtube-api-cli/internal/auth"
+	"github.com/nerveband/youtube-api-cli/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/output"
 	"github.com/spf13/cobra"
 )
 

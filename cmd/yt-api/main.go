@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/nerveband/yt-api/internal/commands"
-	"github.com/nerveband/yt-api/internal/output"
+	"github.com/nerveband/youtube-api-cli/internal/commands"
+	"github.com/nerveband/youtube-api-cli/internal/output"
 )
 
 // Version information - set via ldflags at build time

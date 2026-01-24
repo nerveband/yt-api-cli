@@ -266,8 +266,8 @@ yt-api completion fish > ~/.config/fish/completions/yt-api.fish
 
 ## Next Steps
 
-- Read the [README.md](README.md) for complete documentation
-- Check [Design Document](docs/plans/2026-01-23-yt-api-cli-design.md) for architecture details
+- Read the [README.md](../README.md) for complete documentation
+- Check [Design Document](plans/2026-01-23-yt-api-cli-design.md) for architecture details
 - Review the [YouTube Data API documentation](https://developers.google.com/youtube/v3/docs)
 
-Happy testing! 🚀
+Happy testing!

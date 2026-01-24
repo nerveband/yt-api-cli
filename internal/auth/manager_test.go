@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/config"
 )
 
 func TestNewManager(t *testing.T) {

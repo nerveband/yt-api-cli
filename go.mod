@@ -1,4 +1,4 @@
-module github.com/nerveband/yt-api
+module github.com/nerveband/youtube-api-cli
 
 go 1.25.6
 

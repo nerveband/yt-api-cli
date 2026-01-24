@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/nerveband/yt-api/internal/output"
+	"github.com/nerveband/youtube-api-cli/internal/output"
 	"google.golang.org/api/googleapi"
 )
 

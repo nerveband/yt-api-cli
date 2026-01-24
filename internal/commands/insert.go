@@ -8,10 +8,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nerveband/yt-api/internal/apierror"
-	"github.com/nerveband/yt-api/internal/auth"
-	"github.com/nerveband/yt-api/internal/client"
-	"github.com/nerveband/yt-api/internal/output"
+	"github.com/nerveband/youtube-api-cli/internal/apierror"
+	"github.com/nerveband/youtube-api-cli/internal/auth"
+	"github.com/nerveband/youtube-api-cli/internal/client"
+	"github.com/nerveband/youtube-api-cli/internal/output"
 	"github.com/spf13/cobra"
 	"google.golang.org/api/youtube/v3"
 )

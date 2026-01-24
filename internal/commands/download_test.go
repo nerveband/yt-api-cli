@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/config"
 )
 
 // TestDownloadCaptionToFile tests downloading a caption to a file

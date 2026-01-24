@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/config"
 )
 
 // TestUpdatePlaylistWithFlags tests updating a playlist using flags

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/nerveband/yt-api/internal/config"
+	"github.com/nerveband/youtube-api-cli/internal/config"
 )
 
 // Manager handles authentication for the YouTube API client

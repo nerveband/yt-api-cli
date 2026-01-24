@@ -1,24 +1,24 @@
 # yt-api
 
-A command-line interface for the YouTube Data API v3, designed for LLMs, scripts, and automation.
+Manage your YouTube account from the command line. A complete CLI for the YouTube Data API v3, perfect for automation, scripting, and power users.
 
 ## Features
 
-- **Complete API coverage** - 1:1 parity with YouTube Data API v3
-- **LLM-friendly output** - JSON by default, structured errors, predictable format
-- **Multiple output formats** - JSON, YAML, CSV, table
-- **Flexible authentication** - OAuth 2.0 (interactive) or service account (automation)
-- **Flexible uploads** - File path, stdin, or URL input
+- **Complete API coverage** - Full support for YouTube Data API v3 (videos, playlists, channels, comments, and more)
+- **Multiple output formats** - JSON, YAML, CSV, or human-readable tables
+- **Flexible authentication** - OAuth 2.0 for personal use or service accounts for automation
+- **Powerful uploads** - Upload videos from files, URLs, or stdin with progress tracking
+- **Automation-ready** - Structured output and error handling perfect for scripts and tools
 
 ## Installation
 
 ```bash
 # From source
-go install github.com/yourusername/yt-api/cmd/yt-api@latest
+go install github.com/nerveband/youtube-api-cli/cmd/yt-api@latest
 
 # Or build locally
-git clone https://github.com/yourusername/yt-api.git
-cd yt-api
+git clone https://github.com/nerveband/youtube-api-cli.git
+cd youtube-api-cli
 go build -o yt-api ./cmd/yt-api
 ```
 
@@ -295,6 +295,41 @@ echo "$videos" | jq '.items[].id'
 | VideoCategories | ✓ | - | - | - | - |
 | Members | ✓ | - | - | - | - |
 | MembershipsLevels | ✓ | - | - | - | - |
+
+## Project Structure
+
+```
+youtube-api-cli/
+├── cmd/
+│   └── yt-api/          # Main CLI entry point
+├── internal/
+│   ├── apierror/        # Error handling and formatting
+│   ├── auth/            # OAuth and service account authentication
+│   ├── client/          # YouTube API client wrapper
+│   ├── commands/        # Command implementations (list, insert, update, etc.)
+│   ├── config/          # Configuration management
+│   ├── output/          # Output formatters (JSON, YAML, CSV, table)
+│   └── upload/          # File upload with progress tracking
+├── docs/
+│   ├── SETUP_GUIDE.md           # Detailed setup and testing guide
+│   ├── WRITE_OPERATIONS_GUIDE.md # Insert/update/delete operations guide
+│   └── plans/                    # Design documents
+└── Makefile             # Build and test commands
+```
+
+### Key Components
+
+- **Commands** - Each YouTube API resource (videos, playlists, etc.) has its own command package
+- **Authentication** - Supports both OAuth 2.0 (interactive) and service accounts (automation)
+- **Output Formatting** - Pluggable formatters for different output formats
+- **Error Handling** - Structured errors with helpful messages and quota information
+- **Upload System** - Resumable uploads with progress tracking for videos and captions
+
+## Documentation
+
+- [Setup & Testing Guide](docs/SETUP_GUIDE.md) - Complete setup instructions and testing examples
+- [Write Operations Guide](docs/WRITE_OPERATIONS_GUIDE.md) - Detailed guide for insert/update/delete operations
+- [Design Document](docs/plans/2026-01-23-yt-api-cli-design.md) - Architecture and design decisions
 
 ## Contributing
 
