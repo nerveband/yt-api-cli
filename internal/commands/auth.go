@@ -182,7 +182,7 @@ func runServiceAccountLogin(ctx context.Context, cfg *config.Config) error {
 		}
 		output.HandleError(
 			nil,
-			"Service account credentials file not configured. Please set service_account.credentials_file in ~/.yt-api/config.yaml or use YT_API_CREDENTIALS environment variable.",
+			"Service account credentials file not configured. Please set service_account.credentials_file in ~/.yt-api/config.yaml, use YT_API_CREDENTIALS environment variable, or use --credentials flag.",
 			output.ExitAuthError,
 			os.Stdout,
 			stderr,
@@ -388,7 +388,7 @@ func showServiceAccountStatus(ctx context.Context, cfg *config.Config) error {
 
 		if !IsQuiet() {
 			fmt.Fprintf(os.Stderr, "Service account not configured\n")
-			fmt.Fprintf(os.Stderr, "Set service_account.credentials_file in config or use YT_API_CREDENTIALS\n")
+			fmt.Fprintf(os.Stderr, "Set service_account.credentials_file in config, use YT_API_CREDENTIALS env var, or use --credentials flag\n")
 		}
 
 		return WriteOutput(result)

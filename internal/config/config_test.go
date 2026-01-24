@@ -144,3 +144,35 @@ func TestGetDefaults(t *testing.T) {
 		t.Errorf("expected default DefaultOutput=json, got %s", cfg.DefaultOutput)
 	}
 }
+
+func TestCredentialsPriority(t *testing.T) {
+	// Test that CLI flag > Env var > Config file priority is maintained
+
+	// Create config with file value
+	cfg := &Config{
+		ServiceAccount: ServiceAccountConfig{
+			CredentialsFile: "/config/path/creds.json",
+		},
+	}
+
+	// Apply env override
+	os.Setenv("YT_API_CREDENTIALS", "/env/path/creds.json")
+	defer os.Unsetenv("YT_API_CREDENTIALS")
+
+	cfg.ApplyEnvOverrides()
+
+	// After env override, should have env value
+	if cfg.ServiceAccount.CredentialsFile != "/env/path/creds.json" {
+		t.Errorf("expected env override to set credentials to /env/path/creds.json, got %s",
+			cfg.ServiceAccount.CredentialsFile)
+	}
+
+	// Now simulate CLI flag override (this would happen in root.go)
+	cfg.ServiceAccount.CredentialsFile = "/cli/path/creds.json"
+
+	// After CLI flag override, should have CLI value
+	if cfg.ServiceAccount.CredentialsFile != "/cli/path/creds.json" {
+		t.Errorf("expected CLI override to set credentials to /cli/path/creds.json, got %s",
+			cfg.ServiceAccount.CredentialsFile)
+	}
+}

@@ -10,10 +10,11 @@ import (
 
 var (
 	// Global flags
-	configPath string
-	outputFmt  string
-	authType   string
-	quiet      bool
+	configPath  string
+	outputFmt   string
+	authType    string
+	credentials string
+	quiet       bool
 
 	// Global config
 	cfg *config.Config
@@ -37,6 +38,7 @@ structured errors, and flexible authentication.`,
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Suppress stderr messages")
 	rootCmd.PersistentFlags().StringVar(&configPath, "config", "", "Path to config file (default: ~/.yt-api/config.yaml)")
 	rootCmd.PersistentFlags().StringVar(&authType, "auth-type", "", "Auth method: oauth, service-account (default from config)")
+	rootCmd.PersistentFlags().StringVar(&credentials, "credentials", "", "Path to service account credentials file (default from config)")
 
 	// Add subcommands
 	rootCmd.AddCommand(newVersionCommand())
@@ -82,6 +84,9 @@ func initConfig(cmd *cobra.Command, args []string) error {
 	}
 	if authType != "" {
 		cfg.DefaultAuth = authType
+	}
+	if credentials != "" {
+		cfg.ServiceAccount.CredentialsFile = credentials
 	}
 
 	// Validate output format

@@ -96,3 +96,68 @@ func TestConfigPriority(t *testing.T) {
 		t.Fatalf("Execute failed: %v", err)
 	}
 }
+
+func TestCredentialsFlag(t *testing.T) {
+	tests := []struct {
+		name        string
+		args        []string
+		envVar      map[string]string
+		expectedErr bool
+	}{
+		{
+			name: "credentials flag only",
+			args: []string{"version", "--credentials", "/path/to/creds.json"},
+		},
+		{
+			name: "credentials flag overrides env var",
+			args: []string{"version", "--credentials", "/cli/path/creds.json"},
+			envVar: map[string]string{
+				"YT_API_CREDENTIALS": "/env/path/creds.json",
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Set environment variables
+			for k, v := range tt.envVar {
+				os.Setenv(k, v)
+				defer os.Unsetenv(k)
+			}
+
+			cmd := NewRootCommand()
+			cmd.SetArgs(tt.args)
+
+			err := cmd.Execute()
+			if tt.expectedErr && err == nil {
+				t.Fatal("expected error but got none")
+			}
+			if !tt.expectedErr && err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			// Verify the credentials were set correctly
+			if !tt.expectedErr {
+				cfg := GetConfig()
+				if cfg != nil {
+					// If credentials flag was used, verify it's set
+					for _, arg := range tt.args {
+						if arg == "--credentials" {
+							// Find the value after --credentials
+							for i, a := range tt.args {
+								if a == "--credentials" && i+1 < len(tt.args) {
+									expected := tt.args[i+1]
+									if cfg.ServiceAccount.CredentialsFile != expected {
+										t.Errorf("expected credentials=%s, got %s",
+											expected, cfg.ServiceAccount.CredentialsFile)
+									}
+									break
+								}
+							}
+						}
+					}
+				}
+			}
+		})
+	}
+}
