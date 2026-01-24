@@ -16,8 +16,41 @@ Manage your YouTube account from the command line. A complete CLI for the YouTub
 
 ## Installation
 
+### Pre-built binaries (recommended)
+
+**macOS:**
 ```bash
-# From source
+# Apple Silicon (M1/M2/M3)
+curl -L -o yt-api https://github.com/nerveband/youtube-api-cli/releases/latest/download/yt-api-darwin-arm64
+chmod +x yt-api
+sudo mv yt-api /usr/local/bin/
+
+# Intel
+curl -L -o yt-api https://github.com/nerveband/youtube-api-cli/releases/latest/download/yt-api-darwin-amd64
+chmod +x yt-api
+sudo mv yt-api /usr/local/bin/
+```
+
+**Linux:**
+```bash
+# AMD64
+curl -L -o yt-api https://github.com/nerveband/youtube-api-cli/releases/latest/download/yt-api-linux-amd64
+chmod +x yt-api
+sudo mv yt-api /usr/local/bin/
+
+# ARM64
+curl -L -o yt-api https://github.com/nerveband/youtube-api-cli/releases/latest/download/yt-api-linux-arm64
+chmod +x yt-api
+sudo mv yt-api /usr/local/bin/
+```
+
+**Windows:**
+Download [yt-api-windows-amd64.exe](https://github.com/nerveband/youtube-api-cli/releases/latest/download/yt-api-windows-amd64.exe) and add to your PATH.
+
+### From source
+
+```bash
+# Using go install
 go install github.com/nerveband/youtube-api-cli/cmd/yt-api@latest
 
 # Or build locally

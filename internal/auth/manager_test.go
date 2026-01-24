@@ -91,6 +91,7 @@ func TestGetServiceAccountClientValidFile(t *testing.T) {
 	tmpDir := t.TempDir()
 	credPath := filepath.Join(tmpDir, "service-account.json")
 
+	// NOTE: This is a DUMMY/FAKE private key for testing purposes only - not a real credential
 	jsonContent := `{
   "type": "service_account",
   "project_id": "test-project",

@@ -13,6 +13,7 @@ func TestLoadServiceAccountCredentials(t *testing.T) {
 	credPath := filepath.Join(tmpDir, "service-account.json")
 
 	// Write a valid service account JSON (minimal structure)
+	// NOTE: This is a DUMMY/FAKE private key for testing purposes only - not a real credential
 	jsonContent := `{
   "type": "service_account",
   "project_id": "test-project",
