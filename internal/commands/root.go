@@ -10,11 +10,14 @@ import (
 
 var (
 	// Global flags
-	configPath  string
-	outputFmt   string
-	authType    string
-	credentials string
-	quiet       bool
+	configPath     string
+	outputFmt      string
+	authType       string
+	credentials    string
+	quiet          bool
+	maxResults     int64
+	pageToken      string
+	allPages       bool
 
 	// Global config
 	cfg *config.Config
@@ -39,10 +42,15 @@ structured errors, and flexible authentication.`,
 	rootCmd.PersistentFlags().StringVar(&configPath, "config", "", "Path to config file (default: ~/.yt-api/config.yaml)")
 	rootCmd.PersistentFlags().StringVar(&authType, "auth-type", "", "Auth method: oauth, service-account (default from config)")
 	rootCmd.PersistentFlags().StringVar(&credentials, "credentials", "", "Path to service account credentials file (default from config)")
+	rootCmd.PersistentFlags().Int64Var(&maxResults, "max-results", 0, "Maximum number of results to return (0 for API default)")
+	rootCmd.PersistentFlags().StringVar(&pageToken, "page-token", "", "Page token for pagination")
+	rootCmd.PersistentFlags().BoolVar(&allPages, "all-pages", false, "Automatically fetch all pages by following nextPageToken")
 
 	// Add subcommands
 	rootCmd.AddCommand(newVersionCommand())
 	rootCmd.AddCommand(newAuthCommand())
+	rootCmd.AddCommand(newListCommand())
+	rootCmd.AddCommand(newSearchCommand())
 
 	return rootCmd
 }
