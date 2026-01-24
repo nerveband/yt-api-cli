@@ -1,0 +1,20 @@
+{
+  "name": "yt-cli-demo",
+  "version": "1.0.0",
+  "description": "yt-api CLI demo animation",
+  "scripts": {
+    "start": "remotion studio",
+    "build": "remotion render YtCliDemo out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.249"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.249",
+    "@types/react": "^18.3.27",
+    "typescript": "^5.9.3"
+  }
+}

@@ -45,3 +45,8 @@ build/
 # Debug
 debug
 *.log
+
+# Remotion demo
+demo-animation/node_modules/
+demo-animation/out/
+demo-animation/.remotion/

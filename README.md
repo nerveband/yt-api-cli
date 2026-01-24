@@ -1,5 +1,9 @@
 # yt-api
 
+<div align="center">
+  <img src="demo.gif" alt="yt-api CLI Demo" width="800">
+</div>
+
 Manage your YouTube account from the command line. A complete CLI for the YouTube Data API v3, perfect for automation, scripting, and power users.
 
 ## Features
