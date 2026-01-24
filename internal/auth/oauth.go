@@ -2,6 +2,8 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -86,21 +88,33 @@ func deleteToken(path string) error {
 	return nil
 }
 
+// generateStateToken generates a cryptographically random state token for OAuth CSRF protection
+func generateStateToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", fmt.Errorf("failed to generate random state: %w", err)
+	}
+	return base64.URLEncoding.EncodeToString(b), nil
+}
+
 // StartOAuthFlow initiates the OAuth 2.0 browser flow
 // It starts a local server, opens the browser for authorization,
 // exchanges the code for tokens, and saves them to disk
 func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, error) {
-	// Generate auth URL with state for CSRF protection
-	state := "state-token" // In production, generate random state
+	// Generate cryptographically random state for CSRF protection
+	state, err := generateStateToken()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate state token: %w", err)
+	}
 	authURL := config.AuthCodeURL(state, oauth2.AccessTypeOffline)
 
 	// Channel to receive authorization code
 	codeCh := make(chan string, 1)
 	errCh := make(chan error, 1)
 
-	// Start local HTTP server to receive callback
-	server := &http.Server{Addr: ":8080"}
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	// Create a new ServeMux to avoid conflicts with global handlers
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// Check for error from OAuth provider
 		if errParam := r.URL.Query().Get("error"); errParam != "" {
 			errCh <- fmt.Errorf("OAuth error: %s", errParam)
@@ -126,6 +140,12 @@ func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, 
 		codeCh <- code
 		fmt.Fprintf(w, "Authorization successful! You can close this window and return to the terminal.\n")
 	})
+
+	// Start local HTTP server to receive callback
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+	}
 
 	// Start server in background
 	go func() {
