@@ -37,7 +37,7 @@ export const OutputDisplay: React.FC<OutputDisplayProps> = ({
 };
 
 const HelpOutput: React.FC = () => (
-  <div style={{ fontSize: 18, color: COLORS.muted }}>
+  <div style={{ fontSize: 26, color: COLORS.muted }}>
     <div>list, insert, update, delete, upload, search...</div>
   </div>
 );
@@ -47,7 +47,7 @@ const JsonOutput: React.FC = () => (
     style={{
       margin: 0,
       fontFamily: "inherit",
-      fontSize: 18,
+      fontSize: 26,
       lineHeight: 1.5,
     }}
   >
@@ -80,8 +80,8 @@ const JsonOutput: React.FC = () => (
 );
 
 const UploadOutput: React.FC = () => (
-  <div style={{ fontSize: 18 }}>
-    <div style={{ color: COLORS.active, marginBottom: 6 }}>
+  <div style={{ fontSize: 26 }}>
+    <div style={{ color: COLORS.active, marginBottom: 10 }}>
       Uploading... ████████████████████ 100%
     </div>
     <div style={{ color: COLORS.muted }}>
@@ -91,8 +91,8 @@ const UploadOutput: React.FC = () => (
 );
 
 const TableOutput: React.FC = () => (
-  <div style={{ fontSize: 17 }}>
-    <div style={{ color: "#666", marginBottom: 6 }}>ID           TITLE       VIEWS</div>
+  <div style={{ fontSize: 24 }}>
+    <div style={{ color: "#666", marginBottom: 10 }}>ID           TITLE       VIEWS</div>
     <div style={{ color: "#fff" }}>
       <div>dQw4w9Wg...  My Video    1.2M</div>
       <div>abc123xy...  Tutorial    523K</div>
@@ -101,7 +101,7 @@ const TableOutput: React.FC = () => (
 );
 
 const SearchOutput: React.FC = () => (
-  <div style={{ fontSize: 18, color: COLORS.string }}>
+  <div style={{ fontSize: 26, color: COLORS.string }}>
     "Learn to Code in 10 Minutes"
   </div>
 );
@@ -111,7 +111,7 @@ const AuthOutput: React.FC = () => (
     style={{
       margin: 0,
       fontFamily: "inherit",
-      fontSize: 18,
+      fontSize: 26,
       lineHeight: 1.5,
     }}
   >

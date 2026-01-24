@@ -9,8 +9,8 @@ export const RemotionRoot: React.FC = () => {
 				component={YtCliDemo}
 				durationInFrames={360}
 				fps={30}
-				width={800}
-				height={600}
+				width={1200}
+				height={900}
 			/>
 		</>
 	);

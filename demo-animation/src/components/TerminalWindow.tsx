@@ -8,9 +8,9 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ children }) => {
   return (
     <div
       style={{
-        borderRadius: 16,
+        borderRadius: 20,
         overflow: "hidden",
-        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
+        boxShadow: "0 12px 48px rgba(0, 0, 0, 0.3)",
         backgroundColor: "#1a1a1a",
         position: "relative",
       }}
@@ -18,17 +18,17 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ children }) => {
       {/* Title bar - macOS style */}
       <div
         style={{
-          height: 44,
+          height: 56,
           backgroundColor: "#2a2a2a",
           borderBottom: "1px solid #3a3a3a",
           display: "flex",
           alignItems: "center",
-          padding: "0 16px",
+          padding: "0 24px",
           position: "relative",
         }}
       >
         {/* Traffic lights */}
-        <div style={{ display: "flex", gap: 8, zIndex: 1 }}>
+        <div style={{ display: "flex", gap: 12, zIndex: 1 }}>
           <TrafficLight color="#ff5f56" />
           <TrafficLight color="#ffbd2e" />
           <TrafficLight color="#27c93f" />
@@ -41,7 +41,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ children }) => {
             left: "50%",
             transform: "translateX(-50%)",
             color: "rgba(255, 255, 255, 0.5)",
-            fontSize: 12,
+            fontSize: 18,
             fontWeight: 500,
             letterSpacing: "0.03em",
             fontFamily: '"SF Mono", Monaco, "Courier New", monospace',
@@ -54,11 +54,11 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ children }) => {
       {/* Terminal content */}
       <div
         style={{
-          padding: "24px 32px",
-          fontSize: 20,
+          padding: "36px 48px",
+          fontSize: 28,
           lineHeight: 1.7,
           color: "#e8e8e8",
-          minHeight: 320,
+          minHeight: 420,
           fontFamily: '"SF Mono", Monaco, "Courier New", monospace',
           position: "relative",
         }}
@@ -76,8 +76,8 @@ interface TrafficLightProps {
 const TrafficLight: React.FC<TrafficLightProps> = ({ color }) => (
   <div
     style={{
-      width: 12,
-      height: 12,
+      width: 16,
+      height: 16,
       borderRadius: "50%",
       backgroundColor: color,
     }}

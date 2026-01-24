@@ -71,7 +71,7 @@ export const YtCliDemo: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 32,
+          top: 48,
           left: 0,
           right: 0,
           textAlign: "center",
@@ -80,22 +80,22 @@ export const YtCliDemo: React.FC = () => {
       >
         <h1
           style={{
-            fontSize: 42,
+            fontSize: 64,
             fontWeight: 700,
             color: COLORS.text,
             margin: 0,
             letterSpacing: "-0.02em",
-            textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+            textShadow: "0 3px 12px rgba(0,0,0,0.3)",
           }}
         >
           <span style={{ color: "#fff" }}>yt-api</span> CLI
         </h1>
         <p
           style={{
-            fontSize: 16,
+            fontSize: 24,
             color: COLORS.text,
             opacity: 0.8,
-            marginTop: 4,
+            marginTop: 8,
             fontWeight: 400,
           }}
         >
@@ -107,16 +107,16 @@ export const YtCliDemo: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 110,
+          top: 195,
           left: "50%",
           transform: "translateX(-50%)",
-          width: 720,
+          width: 1000,
         }}
       >
         <TerminalWindow>
           {/* Command Line */}
-          <div style={{ marginBottom: 20, fontSize: 20 }}>
-            <span style={{ color: COLORS.accent2, marginRight: 10, fontWeight: 600 }}>$</span>
+          <div style={{ marginBottom: 30, fontSize: 28 }}>
+            <span style={{ color: COLORS.accent2, marginRight: 14, fontWeight: 600 }}>$</span>
             <TypewriterText
               text={currentSequence.command}
               startFrame={3}
@@ -144,31 +144,31 @@ export const YtCliDemo: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          bottom: 20,
+          bottom: 30,
           left: "50%",
           transform: "translateX(-50%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 12,
+          gap: 18,
         }}
       >
         {/* Feature label */}
         <div
           style={{
-            fontSize: 18,
+            fontSize: 26,
             color: COLORS.text,
             fontWeight: 600,
             letterSpacing: "0.08em",
             textTransform: "uppercase",
-            textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+            textShadow: "0 3px 12px rgba(0,0,0,0.3)",
           }}
         >
           {currentSequence.description}
         </div>
 
         {/* Progress dots */}
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: "flex", gap: 18 }}>
           {SEQUENCES.map((_, index) => {
             const isActive = index === currentSequenceIndex;
             const dotScale = isActive
@@ -183,9 +183,9 @@ export const YtCliDemo: React.FC = () => {
               <div
                 key={index}
                 style={{
-                  width: isActive ? 36 : 10,
-                  height: 10,
-                  borderRadius: 5,
+                  width: isActive ? 54 : 15,
+                  height: 15,
+                  borderRadius: 8,
                   backgroundColor: isActive ? COLORS.accent2 : "#fff",
                   opacity: isActive ? 1 : 0.4,
                   transform: `scale(${dotScale})`,
@@ -216,10 +216,10 @@ const Cursor: React.FC<CursorProps> = ({ visible, color }) => {
     <span
       style={{
         display: "inline-block",
-        width: 2,
-        height: 20,
+        width: 3,
+        height: 28,
         backgroundColor: color,
-        marginLeft: 3,
+        marginLeft: 4,
         opacity: blinkVisible ? 1 : 0,
         verticalAlign: "middle",
       }}
