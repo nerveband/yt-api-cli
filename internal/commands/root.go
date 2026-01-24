@@ -86,6 +86,7 @@ structured errors, and flexible authentication.`,
 	rootCmd.AddCommand(newUnsetCommand())
 	rootCmd.AddCommand(newModerateCommand())
 	rootCmd.AddCommand(newReportCommand())
+	rootCmd.AddCommand(newUpgradeCommand())
 
 	return rootCmd
 }
