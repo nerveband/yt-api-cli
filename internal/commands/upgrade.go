@@ -12,7 +12,7 @@ import (
 // GitHub repository information
 const (
 	repoOwner = "nerveband"
-	repoName  = "youtube-api-cli"
+	repoName  = "yt-api-cli"
 )
 
 func newUpgradeCommand() *cobra.Command {
