@@ -7,10 +7,10 @@ export const RemotionRoot: React.FC = () => {
 			<Composition
 				id="YtCliDemo"
 				component={YtCliDemo}
-				durationInFrames={420}
+				durationInFrames={360}
 				fps={30}
-				width={1920}
-				height={1280}
+				width={800}
+				height={600}
 			/>
 		</>
 	);

@@ -1,170 +1,228 @@
-import React from 'react';
-import {interpolate, useCurrentFrame} from 'remotion';
-import {MacWindow} from './MacWindow';
-import {TerminalLine} from './TerminalLine';
-import {JsonOutput} from './JsonOutput';
+import React from "react";
+import {
+  AbsoluteFill,
+  useCurrentFrame,
+  useVideoConfig,
+  interpolate,
+  spring,
+} from "remotion";
+import { TerminalWindow } from "./components/TerminalWindow";
+import { TypewriterText } from "./components/TypewriterText";
+import { OutputDisplay } from "./components/OutputDisplay";
+
+// Color palette - keeping YouTube red theme
+const COLORS = {
+  background: "#1a0000",
+  gradientStart: "#FF0000",
+  gradientEnd: "#8B0000",
+  command: "#4FC3F7",
+  accent1: "#FF0000",
+  accent2: "#FFD600",
+  text: "#ffffff",
+};
+
+// Demo sequences - each shows a different feature
+const SEQUENCES = [
+  {
+    command: "yt-api list videos --mine",
+    output: "json",
+    description: "JSON Output",
+  },
+  {
+    command: "yt-api list videos -o table",
+    output: "table",
+    description: "Table Format",
+  },
+  {
+    command: "yt-api upload video.mp4",
+    output: "upload",
+    description: "Video Upload",
+  },
+  {
+    command: 'yt-api search "coding" | jq',
+    output: "search",
+    description: "Pipe to Tools",
+  },
+] as const;
 
 export const YtCliDemo: React.FC = () => {
-	const frame = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
 
-	const titleOpacity = interpolate(frame, [5, 12], [0, 1], {
-		extrapolateRight: 'clamp',
-	});
+  // Each sequence lasts about 3 seconds (90 frames at 30fps)
+  const framesPerSequence = Math.floor(durationInFrames / SEQUENCES.length);
+  const currentSequenceIndex = Math.floor(frame / framesPerSequence) % SEQUENCES.length;
+  const frameInSequence = frame % framesPerSequence;
 
-	const footerOpacity = interpolate(frame, [380, 390], [0, 1], {
-		extrapolateRight: 'clamp',
-	});
+  const currentSequence = SEQUENCES[currentSequenceIndex];
 
-	// Upload progress animation
-	const uploadProgress = interpolate(frame, [125, 140], [0, 100], {
-		extrapolateRight: 'clamp',
-		extrapolateLeft: 'clamp',
-	});
+  // Animation timing within each sequence
+  const typewriterDuration = 20;
+  const outputDelay = 25;
 
-	const progressBarWidth = Math.floor((uploadProgress / 100) * 20);
-	const progressBar =
-		'█'.repeat(progressBarWidth) + '░'.repeat(20 - progressBarWidth);
+  return (
+    <AbsoluteFill
+      style={{
+        background: `linear-gradient(135deg, ${COLORS.gradientStart} 0%, #CC0000 50%, ${COLORS.gradientEnd} 100%)`,
+        fontFamily: '"SF Mono", Monaco, "Courier New", monospace',
+      }}
+    >
+      {/* Title */}
+      <div
+        style={{
+          position: "absolute",
+          top: 32,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          zIndex: 10,
+        }}
+      >
+        <h1
+          style={{
+            fontSize: 42,
+            fontWeight: 700,
+            color: COLORS.text,
+            margin: 0,
+            letterSpacing: "-0.02em",
+            textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+          }}
+        >
+          <span style={{ color: "#fff" }}>yt-api</span> CLI
+        </h1>
+        <p
+          style={{
+            fontSize: 16,
+            color: COLORS.text,
+            opacity: 0.8,
+            marginTop: 4,
+            fontWeight: 400,
+          }}
+        >
+          YouTube Data API from the command line
+        </p>
+      </div>
 
-	return (
-		<MacWindow>
-			{/* Title */}
-			<div
-				style={{
-					fontSize: 32,
-					fontWeight: 800,
-					color: '#fff',
-					marginBottom: 20,
-					fontFamily: '"Berkeley Mono Variable", system-ui',
-					letterSpacing: '-0.5px',
-					opacity: titleOpacity,
-				}}
-			>
-				<span style={{color: '#FF0000'}}>yt-api</span> CLI
-			</div>
+      {/* Terminal Window */}
+      <div
+        style={{
+          position: "absolute",
+          top: 110,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: 720,
+        }}
+      >
+        <TerminalWindow>
+          {/* Command Line */}
+          <div style={{ marginBottom: 20, fontSize: 20 }}>
+            <span style={{ color: COLORS.accent2, marginRight: 10, fontWeight: 600 }}>$</span>
+            <TypewriterText
+              text={currentSequence.command}
+              startFrame={3}
+              duration={typewriterDuration}
+              frameInSequence={frameInSequence}
+              color={COLORS.command}
+            />
+            <Cursor
+              visible={frameInSequence >= 3 && frameInSequence < typewriterDuration + 3}
+              color={COLORS.command}
+            />
+          </div>
 
-			{/* Command 1: Help */}
-			<TerminalLine
-				startFrame={12}
-				duration={12}
-				prompt="$"
-				command="yt-api --help"
-				color="#4FC3F7"
-			>
-				<div style={{marginTop: 8, color: '#999', fontSize: 18}}>
-					{frame >= 26 && <div>list, insert, update, delete, upload, search...</div>}
-				</div>
-			</TerminalLine>
+          {/* Output */}
+          {frameInSequence >= outputDelay && (
+            <OutputDisplay
+              type={currentSequence.output}
+              fadeInProgress={1}
+            />
+          )}
+        </TerminalWindow>
+      </div>
 
-			{/* Command 2: List with JSON */}
-			<TerminalLine
-				startFrame={45}
-				duration={14}
-				prompt="$"
-				command="yt-api list videos --mine"
-				color="#FFD600"
-			>
-				<JsonOutput
-					startFrame={61}
-					lines={[
-						{text: '{', color: '#4FC3F7', indent: 0},
-						{text: '"items": [', color: '#4FC3F7', indent: 1},
-						{text: '{"id": "dQw4w9WgXcQ",', color: '#81C784', indent: 2},
-						{text: '"title": "My Video",', color: '#81C784', indent: 2},
-						{text: '"views": "1,234,567"}', color: '#81C784', indent: 2},
-						{text: ']', color: '#4FC3F7', indent: 1},
-						{text: '}', color: '#4FC3F7', indent: 0},
-					]}
-				/>
-			</TerminalLine>
+      {/* Feature indicator */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 20,
+          left: "50%",
+          transform: "translateX(-50%)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
+        {/* Feature label */}
+        <div
+          style={{
+            fontSize: 18,
+            color: COLORS.text,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+          }}
+        >
+          {currentSequence.description}
+        </div>
 
-			{/* Command 3: Upload with progress */}
-			<TerminalLine
-				startFrame={100}
-				duration={18}
-				prompt="$"
-				command="yt-api upload video ./video.mp4 --title 'My Video'"
-				color="#00E676"
-			>
-				<div style={{marginTop: 8}}>
-					{frame >= 125 && (
-						<div style={{color: '#00E676', fontSize: 18, marginBottom: 4}}>
-							Uploading... {progressBar} {Math.floor(uploadProgress)}%
-						</div>
-					)}
-					{frame >= 144 && (
-						<div style={{color: '#888', fontSize: 18}}>
-							<div>Video uploaded: abc123xyz</div>
-						</div>
-					)}
-				</div>
-			</TerminalLine>
+        {/* Progress dots */}
+        <div style={{ display: "flex", gap: 12 }}>
+          {SEQUENCES.map((_, index) => {
+            const isActive = index === currentSequenceIndex;
+            const dotScale = isActive
+              ? spring({
+                  frame: frameInSequence,
+                  fps,
+                  config: { damping: 20, stiffness: 200, mass: 0.3 },
+                })
+              : 1;
 
-			{/* Command 4: Table output */}
-			<TerminalLine
-				startFrame={165}
-				duration={16}
-				prompt="$"
-				command="yt-api list videos --mine -o table"
-				color="#E040FB"
-			>
-				{frame >= 183 && (
-					<div style={{marginTop: 8, color: '#fff', fontSize: 17}}>
-						<div style={{color: '#666'}}>ID           TITLE       VIEWS</div>
-						<div style={{marginTop: 3}}>dQw4w9Wg...  My Video    1.2M</div>
-						<div>abc123xy...  Tutorial    523K</div>
-					</div>
-				)}
-			</TerminalLine>
+            return (
+              <div
+                key={index}
+                style={{
+                  width: isActive ? 36 : 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: isActive ? COLORS.accent2 : "#fff",
+                  opacity: isActive ? 1 : 0.4,
+                  transform: `scale(${dotScale})`,
+                  transition: "width 0.3s ease",
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
 
-			{/* Command 5: Pipe to jq */}
-			<TerminalLine
-				startFrame={220}
-				duration={20}
-				prompt="$"
-				command='yt-api search --query "coding" | jq ".items[0].title"'
-				color="#FF6E40"
-			>
-				{frame >= 242 && (
-					<div style={{marginTop: 8, color: '#81C784', fontSize: 18}}>
-						"Learn to Code in 10 Minutes"
-					</div>
-				)}
-			</TerminalLine>
+// Blinking cursor component
+interface CursorProps {
+  visible: boolean;
+  color: string;
+}
 
-			{/* Command 6: Auth */}
-			<TerminalLine
-				startFrame={275}
-				duration={14}
-				prompt="$"
-				command="yt-api auth status"
-				color="#FFD600"
-			>
-				<JsonOutput
-					startFrame={291}
-					lines={[
-						{text: '{', color: '#4FC3F7', indent: 0},
-						{text: '"authenticated": true,', color: '#81C784', indent: 1},
-						{text: '"auth_type": "oauth"', color: '#81C784', indent: 1},
-						{text: '}', color: '#4FC3F7', indent: 0},
-					]}
-				/>
-			</TerminalLine>
+const Cursor: React.FC<CursorProps> = ({ visible, color }) => {
+  const frame = useCurrentFrame();
+  const blinkVisible = Math.floor(frame / 15) % 2 === 0;
 
-			{/* Footer */}
-			<div
-				style={{
-					marginTop: 'auto',
-					paddingTop: 10,
-					fontSize: 17,
-					color: '#fff',
-					textAlign: 'center',
-					fontFamily: '"Berkeley Mono Variable", system-ui',
-					opacity: footerOpacity,
-					fontWeight: 500,
-				}}
-			>
-				github.com/nerveband/youtube-api-cli
-			</div>
-		</MacWindow>
-	);
+  if (!visible) return null;
+
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        width: 2,
+        height: 20,
+        backgroundColor: color,
+        marginLeft: 3,
+        opacity: blinkVisible ? 1 : 0,
+        verticalAlign: "middle",
+      }}
+    />
+  );
 };
