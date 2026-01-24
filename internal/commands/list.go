@@ -61,6 +61,14 @@ var (
 
 	// I18nLanguages/Regions specific flags
 	listHL string
+
+	// PlaylistImages specific flags
+	listPlaylistImageID string
+
+	// Members specific flags
+	listMode                      string
+	listFilterByMemberChannelID   string
+	listHasAccessToLevel          string
 )
 
 // validResources lists all valid resources for the list command
@@ -80,6 +88,8 @@ var validResources = map[string]bool{
 	"i18n-regions":       true,
 	"video-categories":   true,
 	"abuse-reasons":      true,
+	"playlist-images":    true,
+	"members":            true,
 }
 
 // newListCommand creates the list command
@@ -104,7 +114,9 @@ Resources:
   i18n-languages      List supported languages
   i18n-regions        List supported regions
   video-categories    List video categories
-  abuse-reasons       List abuse report reasons`,
+  abuse-reasons       List abuse report reasons
+  playlist-images     List playlist images
+  members             List channel members`,
 		Args: cobra.ExactArgs(1),
 		RunE: runList,
 	}
@@ -152,6 +164,14 @@ Resources:
 
 	// I18nLanguages/Regions specific flags
 	cmd.Flags().StringVar(&listHL, "hl", "", "Language code for localized labels")
+
+	// PlaylistImages specific flags
+	cmd.Flags().StringVar(&listPlaylistImageID, "playlist-image-id", "", "Playlist ID for playlist images")
+
+	// Members specific flags
+	cmd.Flags().StringVar(&listMode, "mode", "", "Which channel members to return (all_current, updates)")
+	cmd.Flags().StringVar(&listFilterByMemberChannelID, "filter-by-member-channel-id", "", "Comma-separated list of channel IDs to filter members")
+	cmd.Flags().StringVar(&listHasAccessToLevel, "has-access-to-level", "", "Filter members that have access to a level")
 
 	return cmd
 }
@@ -244,6 +264,10 @@ func runList(cmd *cobra.Command, args []string) error {
 		result, err = listVideoCategories(ytClient)
 	case "abuse-reasons":
 		result, err = listVideoAbuseReportReasons(ytClient)
+	case "playlist-images":
+		result, err = listPlaylistImages(ytClient)
+	case "members":
+		result, err = listMembers(ytClient)
 	default:
 		return fmt.Errorf("resource not implemented: %s", resource)
 	}
@@ -591,4 +615,60 @@ func listVideoAbuseReportReasons(ytClient *client.Client) (*youtube.VideoAbuseRe
 	}
 
 	return call.Do()
+}
+
+func listPlaylistImages(ytClient *client.Client) (*youtube.PlaylistImageListResponse, error) {
+	fetcher := func(token string) (*youtube.PlaylistImageListResponse, error) {
+		call := ytClient.Service.PlaylistImages.List()
+
+		if listPart != "" {
+			call = call.Part(strings.Split(listPart, ",")...)
+		}
+		if listPlaylistImageID != "" {
+			call = call.Parent(listPlaylistImageID)
+		}
+		if listOnBehalfOf != "" {
+			call = call.OnBehalfOfContentOwner(listOnBehalfOf)
+		}
+		if maxResults > 0 {
+			call = call.MaxResults(maxResults)
+		}
+		if token != "" {
+			call = call.PageToken(token)
+		} else if pageToken != "" {
+			call = call.PageToken(pageToken)
+		}
+
+		return call.Do()
+	}
+
+	return paginatePlaylistImages(fetcher)
+}
+
+func listMembers(ytClient *client.Client) (*youtube.MemberListResponse, error) {
+	fetcher := func(token string) (*youtube.MemberListResponse, error) {
+		call := ytClient.Service.Members.List(strings.Split(listPart, ","))
+
+		if listMode != "" {
+			call = call.Mode(listMode)
+		}
+		if listFilterByMemberChannelID != "" {
+			call = call.FilterByMemberChannelId(listFilterByMemberChannelID)
+		}
+		if listHasAccessToLevel != "" {
+			call = call.HasAccessToLevel(listHasAccessToLevel)
+		}
+		if maxResults > 0 {
+			call = call.MaxResults(maxResults)
+		}
+		if token != "" {
+			call = call.PageToken(token)
+		} else if pageToken != "" {
+			call = call.PageToken(pageToken)
+		}
+
+		return call.Do()
+	}
+
+	return paginateMembers(fetcher)
 }

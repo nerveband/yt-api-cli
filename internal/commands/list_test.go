@@ -99,6 +99,16 @@ func TestListCommand(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "valid resource - playlist-images",
+			args:    []string{"list", "playlist-images"},
+			wantErr: false,
+		},
+		{
+			name:    "valid resource - members",
+			args:    []string{"list", "members"},
+			wantErr: false,
+		},
+		{
 			name:        "invalid resource",
 			args:        []string{"list", "invalid-resource"},
 			wantErr:     true,
@@ -320,6 +330,26 @@ func TestListCommandResourceSpecificFlags(t *testing.T) {
 			name:  "subscriptions - for-channel-id flag",
 			flag:  "for-channel-id",
 			value: "UCyyyyyy",
+		},
+		{
+			name:  "playlist-images - playlist-image-id flag",
+			flag:  "playlist-image-id",
+			value: "PLxxxxxx",
+		},
+		{
+			name:  "members - mode flag",
+			flag:  "mode",
+			value: "all_current",
+		},
+		{
+			name:  "members - filter-by-member-channel-id flag",
+			flag:  "filter-by-member-channel-id",
+			value: "UCxxxxxx",
+		},
+		{
+			name:  "members - has-access-to-level flag",
+			flag:  "has-access-to-level",
+			value: "level123",
 		},
 	}
 

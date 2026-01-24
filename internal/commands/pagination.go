@@ -393,6 +393,90 @@ func paginateActivities(fetcher func(string) (*youtube.ActivityListResponse, err
 	return result, nil
 }
 
+// paginatePlaylistImages fetches all pages of playlist image results
+func paginatePlaylistImages(fetcher func(string) (*youtube.PlaylistImageListResponse, error)) (*youtube.PlaylistImageListResponse, error) {
+	if !allPages {
+		return fetcher("")
+	}
+
+	var allItems []*youtube.PlaylistImage
+	var firstResponse *youtube.PlaylistImageListResponse
+	pageToken := ""
+	pageCount := 0
+
+	for {
+		if pageCount >= maxPagesLimit {
+			break
+		}
+
+		resp, err := fetcher(pageToken)
+		if err != nil {
+			return nil, err
+		}
+
+		if firstResponse == nil {
+			firstResponse = resp
+		}
+
+		allItems = append(allItems, resp.Items...)
+		pageCount++
+
+		if resp.NextPageToken == "" {
+			break
+		}
+
+		pageToken = resp.NextPageToken
+		time.Sleep(rateLimitDelay)
+	}
+
+	result := firstResponse
+	result.Items = allItems
+	result.NextPageToken = ""
+	return result, nil
+}
+
+// paginateMembers fetches all pages of member results
+func paginateMembers(fetcher func(string) (*youtube.MemberListResponse, error)) (*youtube.MemberListResponse, error) {
+	if !allPages {
+		return fetcher("")
+	}
+
+	var allItems []*youtube.Member
+	var firstResponse *youtube.MemberListResponse
+	pageToken := ""
+	pageCount := 0
+
+	for {
+		if pageCount >= maxPagesLimit {
+			break
+		}
+
+		resp, err := fetcher(pageToken)
+		if err != nil {
+			return nil, err
+		}
+
+		if firstResponse == nil {
+			firstResponse = resp
+		}
+
+		allItems = append(allItems, resp.Items...)
+		pageCount++
+
+		if resp.NextPageToken == "" {
+			break
+		}
+
+		pageToken = resp.NextPageToken
+		time.Sleep(rateLimitDelay)
+	}
+
+	result := firstResponse
+	result.Items = allItems
+	result.NextPageToken = ""
+	return result, nil
+}
+
 // getNextPageToken extracts the next page token from a response using reflection
 func getNextPageToken(response interface{}) string {
 	v := reflect.ValueOf(response)
