@@ -5,7 +5,17 @@ import (
 	"github.com/nerveband/yt-api/internal/output"
 )
 
+// Version information - set via ldflags at build time
+var (
+	version   = "dev"
+	commit    = "none"
+	buildDate = "unknown"
+)
+
 func main() {
+	// Set version info for commands package
+	commands.SetVersionInfo(version, commit, buildDate)
+
 	rootCmd := commands.NewRootCommand()
 
 	if err := rootCmd.Execute(); err != nil {

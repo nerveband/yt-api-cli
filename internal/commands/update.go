@@ -55,6 +55,14 @@ Resources:
   channel-sections  Update channel sections
   channels          Update channel metadata
   comments          Update a comment`,
+		Example: `  # Update a playlist title
+  yt-api update playlists --id PLxxx --title "New Title"
+
+  # Update video metadata
+  yt-api update videos --id VIDxxx --title "Updated" --privacy public
+
+  # Use --dry-run to preview the operation
+  yt-api update videos --id VIDxxx --title "Test" --dry-run`,
 		Args: cobra.ExactArgs(1),
 		RunE: runUpdate,
 	}
@@ -92,6 +100,11 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 			stderr,
 		)
 		exitFunc(output.ExitInputError)
+	}
+
+	// Handle dry-run mode
+	if IsDryRun() {
+		return handleUpdateDryRun(resource)
 	}
 
 	// Get authenticated client
@@ -642,4 +655,78 @@ func updateChannelSection(ytClient *client.Client) (*youtube.ChannelSection, err
 	// Execute API call
 	call := ytClient.Service.ChannelSections.Update(strings.Split(part, ","), channelSection)
 	return call.Do()
+}
+
+// handleUpdateDryRun handles dry-run mode for update operations
+func handleUpdateDryRun(resource string) error {
+	// Build a description of what would be updated
+	var description string
+	var details map[string]interface{}
+
+	switch resource {
+	case "playlists":
+		description = fmt.Sprintf("Would update playlist: %s", updateID)
+		details = map[string]interface{}{
+			"id":          updateID,
+			"title":       updateTitle,
+			"description": updateDescription,
+			"privacy":     updatePrivacy,
+		}
+	case "playlist-items":
+		description = fmt.Sprintf("Would update playlist item: %s", updateID)
+		details = map[string]interface{}{
+			"id":          updateID,
+			"title":       updateTitle,
+			"description": updateDescription,
+		}
+	case "videos":
+		description = fmt.Sprintf("Would update video: %s", updateID)
+		details = map[string]interface{}{
+			"id":          updateID,
+			"title":       updateTitle,
+			"description": updateDescription,
+			"privacy":     updatePrivacy,
+			"categoryId":  updateCategoryID,
+			"tags":        updateTags,
+		}
+	case "channels":
+		description = fmt.Sprintf("Would update channel: %s", updateID)
+		details = map[string]interface{}{
+			"id":          updateID,
+			"title":       updateTitle,
+			"description": updateDescription,
+		}
+	case "comments":
+		description = fmt.Sprintf("Would update comment: %s", updateID)
+		details = map[string]interface{}{
+			"id":   updateID,
+			"text": updateCommentText,
+		}
+	case "captions":
+		description = fmt.Sprintf("Would update caption: %s", updateID)
+		details = map[string]interface{}{
+			"id": updateID,
+		}
+	case "channel-sections":
+		description = fmt.Sprintf("Would update channel section: %s", updateID)
+		details = map[string]interface{}{
+			"id":    updateID,
+			"title": updateTitle,
+		}
+	default:
+		description = fmt.Sprintf("Would update %s: %s", resource, updateID)
+		details = map[string]interface{}{
+			"id": updateID,
+		}
+	}
+
+	result := map[string]interface{}{
+		"dry_run":     true,
+		"message":     description,
+		"resource":    resource,
+		"operation":   "update",
+		"parameters":  details,
+	}
+
+	return WriteOutput(result)
 }

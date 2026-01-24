@@ -46,6 +46,14 @@ Resources:
 
 WARNING: Delete operations are permanent and cannot be undone.
 This command is designed for automation and does not prompt for confirmation.`,
+		Example: `  # Delete a playlist
+  yt-api delete playlists --id PLxxx
+
+  # Delete a video
+  yt-api delete videos --id VIDxxx
+
+  # Use --dry-run to preview before deleting
+  yt-api delete videos --id VIDxxx --dry-run`,
 		Args: cobra.ExactArgs(1),
 		RunE: runDelete,
 	}
@@ -89,6 +97,20 @@ func runDelete(cmd *cobra.Command, args []string) error {
 			stderr,
 		)
 		exitFunc(output.ExitInputError)
+	}
+
+	// Handle dry-run mode
+	if IsDryRun() {
+		result := map[string]interface{}{
+			"dry_run":   true,
+			"message":   fmt.Sprintf("Would delete %s: %s", resource, deleteID),
+			"resource":  resource,
+			"operation": "delete",
+			"parameters": map[string]interface{}{
+				"id": deleteID,
+			},
+		}
+		return WriteOutput(result)
 	}
 
 	// Get authenticated client

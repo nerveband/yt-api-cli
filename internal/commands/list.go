@@ -117,6 +117,17 @@ Resources:
   abuse-reasons       List abuse report reasons
   playlist-images     List playlist images
   members             List channel members`,
+		Example: `  # List your videos
+  yt-api list videos --mine
+
+  # List items in a playlist
+  yt-api list playlist-items --playlist-id PLxxx
+
+  # List all videos (with pagination)
+  yt-api list videos --mine --all-pages
+
+  # List video categories for a region
+  yt-api list video-categories --region-code US`,
 		Args: cobra.ExactArgs(1),
 		RunE: runList,
 	}

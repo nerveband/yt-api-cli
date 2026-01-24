@@ -72,6 +72,17 @@ Resources:
   comment-threads   Create a comment thread
   comments          Create a comment
   subscriptions     Subscribe to a channel`,
+		Example: `  # Create a new playlist
+  yt-api insert playlists --title "My Playlist" --privacy unlisted
+
+  # Add a video to a playlist
+  yt-api insert playlist-items --playlist-id PLxxx --video-id VIDxxx
+
+  # Subscribe to a channel
+  yt-api insert subscriptions --channel-id UCxxx
+
+  # Use --dry-run to preview the operation
+  yt-api insert playlists --title "Test" --dry-run`,
 		Args: cobra.ExactArgs(1),
 		RunE: runInsert,
 	}
@@ -122,6 +133,11 @@ func runInsert(cmd *cobra.Command, args []string) error {
 			stderr,
 		)
 		exitFunc(output.ExitInputError)
+	}
+
+	// Handle dry-run mode
+	if IsDryRun() {
+		return handleInsertDryRun(resource)
 	}
 
 	// Get authenticated client
@@ -718,4 +734,80 @@ func insertChannelSection(ytClient *client.Client) (*youtube.ChannelSection, err
 	// Execute API call
 	call := ytClient.Service.ChannelSections.Insert(strings.Split(part, ","), channelSection)
 	return call.Do()
+}
+
+// handleInsertDryRun handles dry-run mode for insert operations
+func handleInsertDryRun(resource string) error {
+	// Build a description of what would be created
+	var description string
+	var details map[string]interface{}
+
+	switch resource {
+	case "playlists":
+		description = fmt.Sprintf("Would create playlist with title: %s", insertTitle)
+		details = map[string]interface{}{
+			"title":       insertTitle,
+			"description": insertDescription,
+			"privacy":     insertPrivacy,
+		}
+	case "playlist-items":
+		description = fmt.Sprintf("Would add video %s to playlist %s", insertVideoID, insertPlaylistID)
+		details = map[string]interface{}{
+			"playlistId": insertPlaylistID,
+			"videoId":    insertVideoID,
+		}
+	case "videos":
+		description = fmt.Sprintf("Would update video metadata for: %s", insertVideoID)
+		details = map[string]interface{}{
+			"videoId":     insertVideoID,
+			"title":       insertTitle,
+			"description": insertDescription,
+			"privacy":     insertPrivacy,
+			"categoryId":  insertCategoryID,
+			"tags":        insertTags,
+		}
+	case "comment-threads":
+		description = "Would create comment thread"
+		details = map[string]interface{}{
+			"videoId":   insertVideoID,
+			"channelId": insertChannelID,
+			"text":      insertCommentText,
+		}
+	case "comments":
+		description = "Would create comment reply"
+		details = map[string]interface{}{
+			"parentId": insertParentID,
+			"text":     insertCommentText,
+		}
+	case "subscriptions":
+		description = fmt.Sprintf("Would subscribe to channel: %s", insertChannelID)
+		details = map[string]interface{}{
+			"channelId": insertChannelID,
+		}
+	case "captions":
+		description = fmt.Sprintf("Would upload caption for video %s in language %s", insertVideoID, insertCaptionLanguage)
+		details = map[string]interface{}{
+			"videoId":  insertVideoID,
+			"language": insertCaptionLanguage,
+			"name":     insertCaptionName,
+		}
+	case "channel-sections":
+		description = fmt.Sprintf("Would create channel section: %s", insertTitle)
+		details = map[string]interface{}{
+			"title": insertTitle,
+		}
+	default:
+		description = fmt.Sprintf("Would create %s", resource)
+		details = map[string]interface{}{}
+	}
+
+	result := map[string]interface{}{
+		"dry_run":     true,
+		"message":     description,
+		"resource":    resource,
+		"operation":   "insert",
+		"parameters":  details,
+	}
+
+	return WriteOutput(result)
 }

@@ -2,6 +2,7 @@ package commands
 
 import (
 	"os"
+	"runtime"
 
 	"github.com/nerveband/yt-api/internal/config"
 	"github.com/nerveband/yt-api/internal/output"
@@ -18,9 +19,17 @@ var (
 	maxResults     int64
 	pageToken      string
 	allPages       bool
+	dryRun         bool
 
 	// Global config
 	cfg *config.Config
+
+	// Version information
+	versionInfo = map[string]string{
+		"version":   "dev",
+		"commit":    "none",
+		"buildDate": "unknown",
+	}
 )
 
 // NewRootCommand creates the root command
@@ -31,6 +40,21 @@ func NewRootCommand() *cobra.Command {
 		Long: `yt-api is a command-line interface for the YouTube Data API v3.
 It's designed for LLM integration, automation, and scripts with JSON-first output,
 structured errors, and flexible authentication.`,
+		Example: `  # List your videos
+  yt-api list videos --mine
+
+  # Search for videos
+  yt-api search --query "golang tutorial" --type video
+
+  # Create a playlist (with dry-run preview)
+  yt-api insert playlists --title "My Playlist" --dry-run
+  yt-api insert playlists --title "My Playlist" --privacy unlisted
+
+  # Upload a video
+  yt-api upload video ./video.mp4 --title "My Video" --privacy unlisted
+
+  # Get completion scripts
+  yt-api completion bash > /etc/bash_completion.d/yt-api`,
 		PersistentPreRunE: initConfig,
 		SilenceErrors:     true, // We handle errors ourselves
 		SilenceUsage:      true, // Don't show usage on errors
@@ -45,6 +69,7 @@ structured errors, and flexible authentication.`,
 	rootCmd.PersistentFlags().Int64Var(&maxResults, "max-results", 0, "Maximum number of results to return (0 for API default)")
 	rootCmd.PersistentFlags().StringVar(&pageToken, "page-token", "", "Page token for pagination")
 	rootCmd.PersistentFlags().BoolVar(&allPages, "all-pages", false, "Automatically fetch all pages by following nextPageToken")
+	rootCmd.PersistentFlags().BoolVar(&dryRun, "dry-run", false, "Validate inputs but don't make API calls (for write operations)")
 
 	// Add subcommands
 	rootCmd.AddCommand(newVersionCommand())
@@ -69,14 +94,25 @@ func newVersionCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
 		Short: "Print version information",
+		Long: `Print detailed version information including version number, git commit,
+build date, and Go runtime version.`,
 		Run: func(cmd *cobra.Command, args []string) {
 			data := map[string]interface{}{
-				"version": "0.1.0",
-				"commit":  "dev",
+				"version":   versionInfo["version"],
+				"commit":    versionInfo["commit"],
+				"buildDate": versionInfo["buildDate"],
+				"goVersion": runtime.Version(),
 			}
 			WriteOutput(data)
 		},
 	}
+}
+
+// SetVersionInfo sets the version information (called from main)
+func SetVersionInfo(version, commit, buildDate string) {
+	versionInfo["version"] = version
+	versionInfo["commit"] = commit
+	versionInfo["buildDate"] = buildDate
 }
 
 // initConfig initializes the configuration
@@ -148,6 +184,11 @@ func GetOutputFormat() string {
 // IsQuiet returns whether quiet mode is enabled
 func IsQuiet() bool {
 	return quiet
+}
+
+// IsDryRun returns whether dry-run mode is enabled
+func IsDryRun() bool {
+	return dryRun
 }
 
 // WriteOutput writes data in the configured format to stdout

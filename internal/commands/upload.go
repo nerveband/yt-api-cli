@@ -131,6 +131,25 @@ Examples:
 func runUploadVideo(cmd *cobra.Command, args []string) error {
 	filePath := args[0]
 
+	// Handle dry-run mode
+	if IsDryRun() {
+		result := map[string]interface{}{
+			"dry_run":   true,
+			"message":   fmt.Sprintf("Would upload video from: %s", filePath),
+			"resource":  "videos",
+			"operation": "upload",
+			"parameters": map[string]interface{}{
+				"file":        filePath,
+				"title":       uploadTitle,
+				"description": uploadDescription,
+				"privacy":     uploadPrivacy,
+				"categoryId":  uploadCategoryID,
+				"tags":        uploadTags,
+			},
+		}
+		return WriteOutput(result)
+	}
+
 	// Create upload handler (validate file before auth)
 	var stdin os.File
 	if filePath == "-" {
@@ -210,6 +229,21 @@ func runUploadVideo(cmd *cobra.Command, args []string) error {
 func runUploadThumbnail(cmd *cobra.Command, args []string) error {
 	filePath := args[0]
 
+	// Handle dry-run mode
+	if IsDryRun() {
+		result := map[string]interface{}{
+			"dry_run":   true,
+			"message":   fmt.Sprintf("Would upload thumbnail from %s for video: %s", filePath, uploadVideoID),
+			"resource":  "thumbnails",
+			"operation": "upload",
+			"parameters": map[string]interface{}{
+				"file":    filePath,
+				"videoId": uploadVideoID,
+			},
+		}
+		return WriteOutput(result)
+	}
+
 	// Create upload handler (validate file before auth)
 	var stdin os.File
 	if filePath == "-" {
@@ -272,6 +306,23 @@ func runUploadThumbnail(cmd *cobra.Command, args []string) error {
 // runUploadCaption handles caption upload
 func runUploadCaption(cmd *cobra.Command, args []string) error {
 	filePath := args[0]
+
+	// Handle dry-run mode
+	if IsDryRun() {
+		result := map[string]interface{}{
+			"dry_run":   true,
+			"message":   fmt.Sprintf("Would upload caption from %s for video: %s", filePath, uploadVideoID),
+			"resource":  "captions",
+			"operation": "upload",
+			"parameters": map[string]interface{}{
+				"file":     filePath,
+				"videoId":  uploadVideoID,
+				"language": uploadLanguage,
+				"name":     uploadName,
+			},
+		}
+		return WriteOutput(result)
+	}
 
 	// Create upload handler (validate file before auth)
 	var stdin os.File
