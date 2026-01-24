@@ -239,20 +239,31 @@ func runUploadThumbnail(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	// Create upload call
-	call := ytClient.Service.Thumbnails.Set(uploadVideoID)
-	call.Media(handler.Reader, googleapi.ContentType(handler.ContentType))
-
-	// Execute upload
+	// Create progress reporter
 	stderr := os.Stderr
 	if quiet {
 		stderr = nil
 	}
+	progress := upload.NewProgressReporter(stderr, handler.Size, quiet)
+
+	// Create upload call
+	call := ytClient.Service.Thumbnails.Set(uploadVideoID)
+	call.Media(handler.Reader, googleapi.ContentType(handler.ContentType))
+
+	// Set up progress callback
+	call.ProgressUpdater(func(current, total int64) {
+		progress.Update(current)
+	})
+
+	// Execute upload
 	result, err := call.Do()
 	if err != nil {
+		progress.Error(err)
 		apierror.HandleGoogleAPIError(err, os.Stdout, stderr)
 		exitFunc(output.ExitAPIError)
 	}
+
+	progress.Complete()
 
 	// Output result
 	return WriteOutput(result)
@@ -300,20 +311,31 @@ func runUploadCaption(cmd *cobra.Command, args []string) error {
 		},
 	}
 
-	// Create upload call
-	call := ytClient.Service.Captions.Insert([]string{"snippet"}, caption)
-	call.Media(handler.Reader, googleapi.ContentType(handler.ContentType))
-
-	// Execute upload
+	// Create progress reporter
 	stderr := os.Stderr
 	if quiet {
 		stderr = nil
 	}
+	progress := upload.NewProgressReporter(stderr, handler.Size, quiet)
+
+	// Create upload call
+	call := ytClient.Service.Captions.Insert([]string{"snippet"}, caption)
+	call.Media(handler.Reader, googleapi.ContentType(handler.ContentType))
+
+	// Set up progress callback
+	call.ProgressUpdater(func(current, total int64) {
+		progress.Update(current)
+	})
+
+	// Execute upload
 	result, err := call.Do()
 	if err != nil {
+		progress.Error(err)
 		apierror.HandleGoogleAPIError(err, os.Stdout, stderr)
 		exitFunc(output.ExitAPIError)
 	}
+
+	progress.Complete()
 
 	// Output result
 	return WriteOutput(result)

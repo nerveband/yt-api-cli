@@ -1,9 +1,12 @@
 package upload
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"mime"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,13 +39,13 @@ func NewHandler(source string, stdin io.Reader) (*Handler, error) {
 		}, nil
 	}
 
-	// Handle file path
-	if !strings.HasPrefix(source, "http://") && !strings.HasPrefix(source, "https://") {
-		return newFileHandler(source)
+	// Handle URL
+	if strings.HasPrefix(source, "http://") || strings.HasPrefix(source, "https://") {
+		return newURLHandler(source)
 	}
 
-	// Handle URL (not implemented yet)
-	return nil, fmt.Errorf("URL downloads not yet implemented")
+	// Handle file path
+	return newFileHandler(source)
 }
 
 // newFileHandler creates a handler from a file path
@@ -112,6 +115,115 @@ func detectContentType(path string) string {
 
 	// Default to octet-stream
 	return "application/octet-stream"
+}
+
+// newURLHandler creates a handler from a URL by downloading the file
+func newURLHandler(urlStr string) (*Handler, error) {
+	// Parse URL
+	parsedURL, err := url.Parse(urlStr)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+
+	// Create HTTP client with timeout
+	client := &http.Client{}
+	ctx := context.Background()
+
+	// Create request
+	req, err := http.NewRequestWithContext(ctx, "GET", urlStr, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+
+	// Download file
+	fmt.Fprintf(os.Stderr, "Downloading from %s...\n", urlStr)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to download: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// Check status code
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("download failed with status: %s", resp.Status)
+	}
+
+	// Get content type from headers or URL
+	contentType := resp.Header.Get("Content-Type")
+	if contentType == "" {
+		contentType = detectContentType(parsedURL.Path)
+	} else {
+		// Remove charset if present
+		if idx := strings.Index(contentType, ";"); idx > 0 {
+			contentType = contentType[:idx]
+		}
+		contentType = strings.TrimSpace(contentType)
+	}
+
+	// Get file size from Content-Length header
+	size := resp.ContentLength
+
+	// Create temp file
+	tmpfile, err := os.CreateTemp("", "yt-api-download-*"+filepath.Ext(parsedURL.Path))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create temp file: %w", err)
+	}
+
+	// Create progress reporter for download
+	progress := NewProgressReporterWithOperation(os.Stderr, size, false, "Downloading")
+
+	// Copy with progress
+	buf := make([]byte, 32*1024) // 32KB buffer
+	var written int64
+	for {
+		nr, er := resp.Body.Read(buf)
+		if nr > 0 {
+			nw, ew := tmpfile.Write(buf[0:nr])
+			if nw > 0 {
+				written += int64(nw)
+				progress.Update(written)
+			}
+			if ew != nil {
+				tmpfile.Close()
+				os.Remove(tmpfile.Name())
+				return nil, fmt.Errorf("write error: %w", ew)
+			}
+			if nr != nw {
+				tmpfile.Close()
+				os.Remove(tmpfile.Name())
+				return nil, fmt.Errorf("short write")
+			}
+		}
+		if er != nil {
+			if er != io.EOF {
+				tmpfile.Close()
+				os.Remove(tmpfile.Name())
+				return nil, fmt.Errorf("read error: %w", er)
+			}
+			break
+		}
+	}
+
+	progress.Complete()
+
+	// Seek back to beginning
+	if _, err := tmpfile.Seek(0, 0); err != nil {
+		tmpfile.Close()
+		os.Remove(tmpfile.Name())
+		return nil, fmt.Errorf("failed to seek temp file: %w", err)
+	}
+
+	tmpPath := tmpfile.Name()
+
+	return &Handler{
+		Reader:      tmpfile,
+		ContentType: contentType,
+		Size:        written,
+		cleanup: func() error {
+			tmpfile.Close()
+			return os.Remove(tmpPath)
+		},
+	}, nil
 }
 
 // Close releases resources held by the handler

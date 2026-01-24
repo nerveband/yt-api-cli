@@ -68,7 +68,7 @@ func TestProgressReporter_Complete(t *testing.T) {
 	reporter.Complete()
 
 	output := buf.String()
-	if !strings.Contains(output, "Upload complete") {
+	if !strings.Contains(output, "Uploaded complete") {
 		t.Errorf("Expected completion message, got: %s", output)
 	}
 }

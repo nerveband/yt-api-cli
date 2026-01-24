@@ -3,6 +3,7 @@ package upload
 import (
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 	"time"
 )
@@ -23,6 +24,7 @@ type ProgressReporter struct {
 	writer            io.Writer
 	totalSize         int64
 	quiet             bool
+	operation         string // "Uploading" or "Downloading"
 	startTime         time.Time
 	lastUpdate        time.Time
 	lastBytes         int64
@@ -33,10 +35,16 @@ type ProgressReporter struct {
 // NewProgressReporter creates a new progress reporter
 // If totalSize is -1, percentage and ETA will not be shown
 func NewProgressReporter(writer io.Writer, totalSize int64, quiet bool) *ProgressReporter {
+	return NewProgressReporterWithOperation(writer, totalSize, quiet, "Uploading")
+}
+
+// NewProgressReporterWithOperation creates a new progress reporter with custom operation name
+func NewProgressReporterWithOperation(writer io.Writer, totalSize int64, quiet bool, operation string) *ProgressReporter {
 	return &ProgressReporter{
 		writer:            writer,
 		totalSize:         totalSize,
 		quiet:             quiet,
+		operation:         operation,
 		startTime:         time.Now(),
 		lastUpdate:        time.Time{},
 		lastBytes:         0,
@@ -80,7 +88,14 @@ func (p *ProgressReporter) Complete() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	fmt.Fprintf(p.writer, "\rUpload complete!%s\n", clearLine())
+	// Convert operation to past tense
+	operation := strings.TrimSuffix(p.operation, "ing")
+	if operation == p.operation {
+		operation = p.operation + "ed"
+	} else {
+		operation = operation + "ed"
+	}
+	fmt.Fprintf(p.writer, "\r%s complete!%s\n", operation, clearLine())
 }
 
 // Error writes an error message
@@ -92,7 +107,7 @@ func (p *ProgressReporter) Error(err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	fmt.Fprintf(p.writer, "\rUpload failed: %v%s\n", err, clearLine())
+	fmt.Fprintf(p.writer, "\r%s failed: %v%s\n", p.operation, err, clearLine())
 }
 
 // shouldUpdate determines if progress should be reported
@@ -132,7 +147,8 @@ func (p *ProgressReporter) buildMessage(bytesTransferred int64, now time.Time) s
 	if p.totalSize > 0 {
 		// Known size - show percentage
 		percentage := float64(bytesTransferred) / float64(p.totalSize) * 100
-		msg = fmt.Sprintf("Uploading... %.0f%% (%s / %s)",
+		msg = fmt.Sprintf("%s... %.0f%% (%s / %s)",
+			p.operation,
 			percentage,
 			formatBytes(bytesTransferred),
 			formatBytes(p.totalSize))
@@ -146,7 +162,7 @@ func (p *ProgressReporter) buildMessage(bytesTransferred int64, now time.Time) s
 		}
 	} else {
 		// Unknown size - just show bytes
-		msg = fmt.Sprintf("Uploading... %s", formatBytes(bytesTransferred))
+		msg = fmt.Sprintf("%s... %s", p.operation, formatBytes(bytesTransferred))
 	}
 
 	return msg

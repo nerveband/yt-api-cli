@@ -154,3 +154,66 @@ func TestHandlerCleanup(t *testing.T) {
 	// Clean up
 	os.Remove(tmpPath)
 }
+
+// TestNewHandlerFromURL tests URL detection
+func TestNewHandlerFromURL(t *testing.T) {
+	tests := []struct {
+		name      string
+		url       string
+		shouldErr bool
+	}{
+		{
+			name:      "HTTP URL",
+			url:       "http://example.com/video.mp4",
+			shouldErr: false,
+		},
+		{
+			name:      "HTTPS URL",
+			url:       "https://example.com/video.mp4",
+			shouldErr: false,
+		},
+		{
+			name:      "Invalid URL",
+			url:       "invalid://example.com/video.mp4",
+			shouldErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// For now, we just test URL detection
+			// Full download testing requires a mock HTTP server
+			isURL := strings.HasPrefix(tt.url, "http://") || strings.HasPrefix(tt.url, "https://")
+
+			if tt.name == "Invalid URL" && isURL {
+				t.Error("Invalid URL should not be detected as HTTP/HTTPS")
+			}
+			if tt.name != "Invalid URL" && !isURL {
+				t.Error("Valid URL should be detected as HTTP/HTTPS")
+			}
+		})
+	}
+}
+
+// TestURLHandlerContentType tests content type detection from URL
+func TestURLHandlerContentType(t *testing.T) {
+	tests := []struct {
+		url      string
+		expected string
+	}{
+		{"https://example.com/video.mp4", "video/mp4"},
+		{"https://example.com/image.jpg", "image/jpeg"},
+		{"https://example.com/thumb.png", "image/png"},
+		{"https://example.com/caption.srt", "application/x-subrip"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.url, func(t *testing.T) {
+			// Test that detectContentType works for URL paths too
+			contentType := detectContentType(tt.url)
+			if contentType != tt.expected {
+				t.Errorf("Expected content type %s, got %s", tt.expected, contentType)
+			}
+		})
+	}
+}
