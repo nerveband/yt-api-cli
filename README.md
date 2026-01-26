@@ -265,6 +265,60 @@ yt-api list videos
 | `YT_API_CLIENT_SECRET` | OAuth client secret |
 | `YT_API_CREDENTIALS` | Path to service account JSON |
 
+## Configuration
+
+### Config File Location
+
+Configuration is stored in `~/.yt-api/config.yaml`. Run `yt-api info` to see all file paths.
+
+### Config File Format
+
+```yaml
+default_auth: oauth
+default_output: json
+oauth:
+  client_id: "YOUR_CLIENT_ID"
+  client_secret: "YOUR_CLIENT_SECRET"
+service_account:
+  credentials_file: "/path/to/service-account.json"
+```
+
+### File Locations
+
+| File | Path | Purpose |
+|------|------|---------|
+| Config | `~/.yt-api/config.yaml` | Main configuration |
+| OAuth Token | `~/.yt-api/tokens.json` | OAuth tokens (0600 permissions) |
+| Update Cache | `~/.yt-api/cache/update_check.json` | Version check cache |
+
+### Security Notes
+
+- OAuth tokens are stored in plain text with restricted permissions (0600)
+- Never commit `~/.yt-api/` to version control
+- Service account keys should have minimal required permissions
+
+## Permissions
+
+### YouTube API Scopes
+
+yt-api requests the `https://www.googleapis.com/auth/youtube` scope for full YouTube access.
+
+### Operation Requirements
+
+| Operation | Auth Required | Notes |
+|-----------|--------------|-------|
+| `list videos --id` | No | Public videos |
+| `list videos --mine` | Yes | Your videos |
+| `search` | No | Public search |
+| `insert/update/delete` | Yes | Must own resource |
+| `upload` | Yes | Uploads to your channel |
+
+### Testing Permissions
+
+```bash
+yt-api info --test-permissions
+```
+
 ## Error Handling
 
 Errors output structured JSON to stdout (for parsing) and human-readable details to stderr:
@@ -290,7 +344,7 @@ Error: YouTube API quota exceeded.
 - `3` - API error (quota, permissions)
 - `4` - Input error (bad flags, missing params)
 
-## For LLM Integration
+## For LLMs and Automated Agents
 
 This CLI is designed for easy integration with LLMs and automation tools:
 
@@ -301,7 +355,47 @@ This CLI is designed for easy integration with LLMs and automation tools:
 5. **Stdin support** - Pipe data directly from other tools
 6. **Predictable pagination** - Use `--page-token` or `--all-pages`
 
-Example LLM workflow:
+### Quick Diagnostic Commands
+
+```bash
+yt-api info                     # Full system state
+yt-api info --test-connectivity # Verify API access
+yt-api info --test-permissions  # Check credential capabilities
+yt-api auth status              # Authentication details
+yt-api version                  # Version info
+```
+
+### Keeping Updated
+
+```bash
+yt-api upgrade --check          # Check for updates
+yt-api upgrade                  # Install latest version
+```
+
+**When to upgrade:**
+- Before starting new automation tasks
+- After encountering unexpected errors
+- When documentation mentions unavailable features
+- When you see "Update available" notification
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| Auth errors | `yt-api auth login` |
+| Quota errors | Wait until midnight PT |
+| Permission errors | `yt-api info --test-permissions` |
+| Unknown errors | `yt-api upgrade` then retry |
+
+### Best Practices
+
+1. Use `--quiet` when parsing JSON output
+2. Use `--dry-run` before write operations
+3. Run `yt-api info` first when debugging
+4. Check exit codes (0=success, 1-4=various errors)
+
+### Example LLM workflow
+
 ```bash
 # Get video list as JSON
 videos=$(yt-api list videos --mine -q)
@@ -346,6 +440,7 @@ youtube-api-cli/
 │   ├── commands/        # Command implementations (list, insert, update, etc.)
 │   ├── config/          # Configuration management
 │   ├── output/          # Output formatters (JSON, YAML, CSV, table)
+│   ├── update/          # Auto-update checking with caching
 │   └── upload/          # File upload with progress tracking
 ├── docs/
 │   ├── SETUP_GUIDE.md           # Detailed setup and testing guide

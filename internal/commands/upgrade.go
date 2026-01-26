@@ -6,6 +6,7 @@ import (
 	"runtime"
 
 	"github.com/creativeprojects/go-selfupdate"
+	"github.com/nerveband/youtube-api-cli/internal/update"
 	"github.com/spf13/cobra"
 )
 
@@ -45,7 +46,18 @@ and replaces the current binary.`,
 func runUpgrade(checkOnly bool) error {
 	currentVersion := versionInfo["version"]
 	fmt.Printf("Current version: %s\n", currentVersion)
+
+	// First, try to show cached info if available
+	if cache, err := update.LoadCache(); err == nil && cache != nil {
+		if cache.LatestVersion != "" && cache.LatestVersion != currentVersion {
+			fmt.Printf("Cached latest version: %s (checking for newer...)\n", cache.LatestVersion)
+		}
+	}
+
 	fmt.Printf("Checking for updates...\n")
+
+	// Force a fresh check and update the cache
+	_, _ = update.CheckForUpdate(currentVersion, true)
 
 	// Create GitHub source (no auth needed for public repos)
 	source, err := selfupdate.NewGitHubSource(selfupdate.GitHubConfig{})

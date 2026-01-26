@@ -1,11 +1,13 @@
 package commands
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 
 	"github.com/nerveband/youtube-api-cli/internal/config"
 	"github.com/nerveband/youtube-api-cli/internal/output"
+	"github.com/nerveband/youtube-api-cli/internal/update"
 	"github.com/spf13/cobra"
 )
 
@@ -60,6 +62,45 @@ structured errors, and flexible authentication.`,
 		SilenceUsage:      true, // Don't show usage on errors
 	}
 
+	// Add documentation footer to help output
+	rootCmd.SetHelpTemplate(rootCmd.HelpTemplate() + `
+Documentation:
+  Full docs:      https://github.com/nerveband/youtube-api-cli
+  Report issues:  https://github.com/nerveband/youtube-api-cli/issues
+  YouTube API:    https://developers.google.com/youtube/v3/docs
+`)
+
+	// Add update notification after command execution
+	rootCmd.PersistentPostRun = func(cmd *cobra.Command, args []string) {
+		// Skip for commands where notification is not appropriate
+		skipCommands := map[string]bool{
+			"upgrade": true,
+			"version": true,
+			"help":    true,
+			"info":    true,
+		}
+		if skipCommands[cmd.Name()] {
+			return
+		}
+
+		// Skip if quiet mode
+		if quiet {
+			return
+		}
+
+		// Check for updates (uses cache, non-blocking)
+		cache, err := update.CheckForUpdate(versionInfo["version"], false)
+		if err != nil {
+			return // Silently ignore errors
+		}
+
+		// Show notification if update available
+		if msg := update.GetNotificationMessage(cache); msg != "" {
+			fmt.Fprintln(os.Stderr, "")
+			fmt.Fprintln(os.Stderr, msg)
+		}
+	}
+
 	// Define global flags
 	rootCmd.PersistentFlags().StringVarP(&outputFmt, "output", "o", "", "Output format: json, yaml, csv, table (default from config)")
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Suppress stderr messages")
@@ -87,6 +128,7 @@ structured errors, and flexible authentication.`,
 	rootCmd.AddCommand(newModerateCommand())
 	rootCmd.AddCommand(newReportCommand())
 	rootCmd.AddCommand(newUpgradeCommand())
+	rootCmd.AddCommand(newInfoCommand())
 
 	return rootCmd
 }
