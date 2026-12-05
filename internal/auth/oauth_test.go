@@ -113,7 +113,7 @@ func TestNewOAuthConfig(t *testing.T) {
 	}
 
 	// Check redirect URL
-	expectedRedirectURL := "http://localhost:8080"
+	expectedRedirectURL := "http://127.0.0.1:8080"
 	if len(config.RedirectURL) == 0 || config.RedirectURL != expectedRedirectURL {
 		t.Errorf("RedirectURL should be %s, got %s", expectedRedirectURL, config.RedirectURL)
 	}
@@ -278,7 +278,7 @@ func TestStartOAuthFlow_Success(t *testing.T) {
 	config := &oauth2.Config{
 		ClientID:     "test-client-id",
 		ClientSecret: "test-client-secret",
-		RedirectURL:  "http://localhost:8080",
+		RedirectURL:  "http://127.0.0.1:8080",
 		Scopes:       []string{"test-scope"},
 		Endpoint: oauth2.Endpoint{
 			AuthURL:  mockOAuthServer.URL + "/auth",
@@ -352,7 +352,7 @@ func TestStartOAuthFlow_StateValidation(t *testing.T) {
 	config := &oauth2.Config{
 		ClientID:     "test-client",
 		ClientSecret: "test-secret",
-		RedirectURL:  "http://localhost:8080",
+		RedirectURL:  "http://127.0.0.1:8080",
 		Endpoint: oauth2.Endpoint{
 			AuthURL:  mockServer.URL + "/auth",
 			TokenURL: mockServer.URL + "/token",
@@ -374,7 +374,7 @@ func TestStartOAuthFlow_StateValidation(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 
 	// Try to hit callback with invalid state (CSRF attack simulation)
-	resp, err := http.Get("http://localhost:8080?code=malicious-code&state=wrong-state")
+	resp, err := http.Get("http://127.0.0.1:8080?code=malicious-code&state=wrong-state")
 	if err == nil {
 		defer resp.Body.Close()
 	}
@@ -408,7 +408,7 @@ func TestStartOAuthFlow_ErrorHandling(t *testing.T) {
 	config := &oauth2.Config{
 		ClientID:     "test-client",
 		ClientSecret: "test-secret",
-		RedirectURL:  "http://localhost:8080",
+		RedirectURL:  "http://127.0.0.1:8080",
 		Endpoint: oauth2.Endpoint{
 			AuthURL:  mockServer.URL + "/auth",
 			TokenURL: mockServer.URL + "/token",
@@ -429,7 +429,7 @@ func TestStartOAuthFlow_ErrorHandling(t *testing.T) {
 
 	// Simulate OAuth provider error response
 	state, _ := generateStateToken()
-	resp, err := http.Get(fmt.Sprintf("http://localhost:8080?error=access_denied&state=%s", url.QueryEscape(state)))
+	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:8080?error=access_denied&state=%s", url.QueryEscape(state)))
 	if err == nil {
 		defer resp.Body.Close()
 	}
