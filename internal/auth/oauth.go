@@ -141,9 +141,10 @@ func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, 
 		fmt.Fprintf(w, "Authorization successful! You can close this window and return to the terminal.\n")
 	})
 
-	// Start local HTTP server to receive callback
+	// Start local HTTP server to receive callback.
+	// Bind to the loopback interface only, so the callback is not reachable from the network.
 	server := &http.Server{
-		Addr:    ":8080",
+		Addr:    "127.0.0.1:8080",
 		Handler: mux,
 	}
 

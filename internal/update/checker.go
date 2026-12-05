@@ -105,8 +105,10 @@ func CheckForUpdate(currentVersion string, forceCheck bool) (*UpdateCache, error
 		return nil, fmt.Errorf("failed to create update source: %w", err)
 	}
 
+	// Same validator as "yt-api upgrade", so only installable releases are announced
 	updater, err := selfupdate.NewUpdater(selfupdate.Config{
-		Source: source,
+		Source:    source,
+		Validator: &selfupdate.ChecksumValidator{UniqueFilename: "checksums.txt"},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create updater: %w", err)
