@@ -65,10 +65,12 @@ func runUpgrade(checkOnly bool) error {
 		return fmt.Errorf("failed to create update source: %w", err)
 	}
 
-	// Create updater with optional checksum validation
-	// Checksum validation occurs only when checksums.txt is present in the release
+	// Create updater with checksum validation: the downloaded binary must match
+	// its SHA256 entry in the release's checksums.txt, otherwise the update is aborted.
+	// A release without checksums.txt is rejected.
 	updater, err := selfupdate.NewUpdater(selfupdate.Config{
-		Source: source,
+		Source:    source,
+		Validator: &selfupdate.ChecksumValidator{UniqueFilename: "checksums.txt"},
 	})
 	if err != nil {
 		return fmt.Errorf("failed to create updater: %w", err)

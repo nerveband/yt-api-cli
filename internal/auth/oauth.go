@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	// OAuth redirect URI for local server
-	redirectURL = "http://localhost:8080"
+	// OAuth redirect URI for local server. Uses the loopback IP instead of "localhost",
+	// so it always matches the address the callback server binds to (no IPv6 ::1 mismatch).
+	redirectURL = "http://127.0.0.1:8080"
 )
 
 // OAuthTokenPath returns the default path to store OAuth tokens
@@ -106,7 +107,9 @@ func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, 
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate state token: %w", err)
 	}
-	authURL := config.AuthCodeURL(state, oauth2.AccessTypeOffline)
+	// PKCE (RFC 7636): an intercepted authorization code cannot be redeemed without the verifier
+	verifier := oauth2.GenerateVerifier()
+	authURL := config.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.S256ChallengeOption(verifier))
 
 	// Channel to receive authorization code
 	codeCh := make(chan string, 1)
@@ -141,9 +144,10 @@ func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, 
 		fmt.Fprintf(w, "Authorization successful! You can close this window and return to the terminal.\n")
 	})
 
-	// Start local HTTP server to receive callback
+	// Start local HTTP server to receive callback.
+	// Bind to the loopback interface only, so the callback is not reachable from the network.
 	server := &http.Server{
-		Addr:    ":8080",
+		Addr:    "127.0.0.1:8080",
 		Handler: mux,
 	}
 
@@ -180,7 +184,7 @@ func StartOAuthFlow(ctx context.Context, config *oauth2.Config) (*oauth2.Token, 
 	}
 
 	// Exchange authorization code for token
-	token, err := config.Exchange(ctx, code)
+	token, err := config.Exchange(ctx, code, oauth2.VerifierOption(verifier))
 	if err != nil {
 		return nil, fmt.Errorf("failed to exchange authorization code: %w", err)
 	}
